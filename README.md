@@ -11,27 +11,32 @@ Node.js 22.13 이상만 있으면 됩니다. 설치할 패키지는 없습니다
 npm start
 ```
 
-`http://localhost:3000` 을 열고, 터미널에 나온 **가입 코드**로 가입합니다.
+`http://localhost:3000` 을 열고 가입합니다. **맨 처음 가입하는 사람이 가입 코드를 정하고 운영자가 됩니다.**
 브라우저 창 하나와 시크릿 창 하나로 가입하면 멘토와 멘티를 함께 시험할 수 있습니다.
 
-## 학교에서 쓰려면 (배포)
+## 친구들이 링크로 들어오게 하기 (Cloudflare)
 
-- **https 주소가 꼭 필요합니다.** 휴대폰 브라우저는 https가 아니면 위치를 주지 않습니다.
-- `Dockerfile`이 있어 Docker를 지원하는 호스팅에 올릴 수 있습니다.
-- 데이터는 `/data` 폴더의 SQLite 파일에 저장됩니다. **영구 디스크를 `/data`에 연결**하지 않으면 재시작할 때 계정과 기록이 사라집니다.
-- 서버는 한 대로만 실행하세요. 실시간 위치를 메모리에 두기 때문입니다.
+무료 요금제로 쓸 수 있고, https 주소가 생기며, 계정과 기록이 보존됩니다.
+
+1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 가입합니다.
+2. **Workers & Pages → Create application** 에서 GitHub를 연결하고 이 저장소를 고릅니다.
+3. 프로젝트 이름은 `daeshin-call` 그대로, 나머지도 기본값으로 두고 **Save and Deploy** 를 누릅니다.
+4. 생긴 `https://daeshin-call.….workers.dev` 주소로 들어가 **바로 첫 번째로 가입**합니다. 그 사람이 운영자입니다.
+5. **나** 탭의 **초대 링크 복사**로 친구들에게 보냅니다.
+
+이후 `main` 브랜치에 올린 내용은 자동으로 배포됩니다. 설정은 `wrangler.jsonc`에 있습니다.
+
+운영자는 **나** 탭에서 비밀번호를 잊은 학생의 임시 비밀번호를 만들 수 있습니다.
+
+## 다른 서버에서 실행
+
+`Dockerfile`이 있습니다. https 주소가 필요하고, 영구 디스크를 `/data`에 연결해야 재시작해도 데이터가 남습니다. 서버는 한 대로만 실행하세요.
 
 | 환경 변수 | 뜻 | 기본값 |
 |---|---|---|
-| `JOIN_CODE` | 가입 코드 | 처음 실행할 때 무작위로 만듦 |
+| `JOIN_CODE` | 가입 코드 | 첫 가입자가 정함 |
 | `PORT` | 포트 | 3000 |
 | `DATA_DIR` | 데이터 폴더 | `./data` (Docker는 `/data`) |
-
-비밀번호를 잊은 학생에게 임시 비밀번호 만들기:
-
-```bash
-npm start -- reset 20315
-```
 
 ## 위치와 개인정보
 
@@ -48,8 +53,8 @@ npm start -- reset 20315
 ## 고치기
 
 - 건물 이름과 층수: `public/app.js`의 `PLACES`
-- 과목: `public/app.js`와 `server.js`의 `SUBJECTS`
-- 점수: `server.js`의 `POINTS_PER_STAR` (화면 문구의 20도 함께)
+- 과목: `public/app.js`와 `core.js`의 `SUBJECTS`
+- 점수: `core.js`의 `POINTS_PER_STAR` (화면 문구의 20도 함께)
 - 테스트: `npm test`, 체험판 만들기: `demo/build.sh 폴더`
 
 ## 출처

@@ -16,8 +16,11 @@ const I = {
   star: '<svg class="star" viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.200 6.800.8-5 4.700 1.300 6.700-6-3.300-6 3.300 1.300-6.700-5-4.700 6.800-.8z"/></svg>',
 };
 const demo = window.DEMO;
+// 초대 링크(#code=...)로 들어오면 가입 화면에 코드를 채워 준다
+const invite = decodeURIComponent((/^#code=(.+)$/.exec(location.hash) || [])[1] || '');
+let firstUser = false;
 let S = null, map = null, es = null, watch = null, wake = null;
-let tab = 'home', mode = 'login', pick = null, filter = '', find = '', pin = null, reporting = false, sheet = 'mid';
+let tab = 'home', mode = invite ? 'join' : 'login', pick = null, filter = '', find = '', pin = null, reporting = false, sheet = 'mid';
 let gps = null, gpsMsg = '내 위치 켜기', manual = null, lastSent = 0, prev = '';
 
 // ---------- 통신 ----------
@@ -30,6 +33,7 @@ async function api(name, body = {}) {
   if (r.status === 401 && S) leave();
   if (!r.ok) throw new Error(v.error);
   if (v.me) apply(v);
+  return v;
 }
 function listen() {
   if (demo) return demo.on((e, d) => e === 'loc' ? onLoc(d) : e === 'gps' ? setGps(d, 8) : apply(d));
@@ -234,14 +238,20 @@ function ranks() {
 const mine = () => `<form class="pad" data-form="profile"><div class="card waves"><div><p>${esc(S.me.klass)} ${+S.me.sid.slice(3)}번</p><h1>${esc(S.me.name)}</h1><p>${S.me.points}점, 도움 ${S.me.helps}번</p></div></div>
   <fieldset><legend>도와줄 수 있는 과목</legend>${chips('subjects', pair(SUBJECTS), S.me.subjects, 'checkbox')}</fieldset>
   <label class="f">한 줄 소개<input id="intro" name="intro" maxlength="60" value="${esc(S.me.intro)}" placeholder="예: 개념부터 천천히 설명해요"></label>
-  <button class="go" type="submit">저장하기</button><button type="button" class="quiet" data-act="logout">로그아웃</button></form>`;
+  <button class="go" type="submit">저장하기</button></form>
+  ${S.me.code ? `<div class="pad"><h2>친구 초대하기</h2><p class="lead2">이 링크로 들어오면 가입 코드가 자동으로 채워져요. 우리 학교 학생에게만 보내 주세요.</p>
+  <input id="link" readonly aria-label="초대 링크" value="${esc(inviteLink())}"><button class="line" data-act="copy">초대 링크 복사</button></div>
+  <form class="pad" data-form="reset"><label class="f">비밀번호를 잊은 학생의 학번<input id="rsid" name="sid" inputmode="numeric" maxlength="5" required></label><button class="line" type="submit">임시 비밀번호 만들기</button><p id="temp" role="status"></p></form>` : ''}
+  <form class="pad" data-form="password"><label class="f">새 비밀번호<input id="npw" name="pw" type="password" minlength="8" required autocomplete="new-password" placeholder="8자 이상"></label><button class="line" type="submit">비밀번호 바꾸기</button>
+  <button type="button" class="quiet" data-act="logout">로그아웃</button></form>`;
+const inviteLink = () => `${location.origin}/#code=${encodeURIComponent(S.me.code)}`;
 
 const auth = () => `<div class="art"><p class="brand"><img src="icon.svg" alt="">대신콜</p><div><h1>교실에서 부르면<br>멘토가 와요</h1><p>대전대신고등학교 학생이 서로 돕는 멘토 콜</p></div></div>
   <form data-form="${mode}"><h2>${mode === 'login' ? '로그인' : '가입하기'}</h2>
   <label class="f">학번<input id="sid" name="sid" inputmode="numeric" maxlength="5" required autocomplete="username" placeholder="2학년 3반 15번이면 20315"></label>
   ${mode === 'join' ? '<label class="f">이름<input id="name" name="name" maxlength="12" required autocomplete="name"></label>' : ''}
   <label class="f">비밀번호<input id="pw" name="pw" type="password" required minlength="${mode === 'join' ? 8 : 1}" autocomplete="${mode === 'join' ? 'new' : 'current'}-password" ${mode === 'join' ? 'placeholder="8자 이상"' : ''}></label>
-  ${mode === 'join' ? `<label class="f">가입 코드<input id="code" name="code" required autocomplete="off" placeholder="운영자에게 받은 코드"></label>
+  ${mode === 'join' ? `<label class="f">가입 코드<input id="code" name="code" required autocomplete="off" minlength="${firstUser ? 6 : 1}" value="${esc(invite)}" placeholder="${firstUser ? '새로 정할 코드, 6자 이상' : '운영자에게 받은 코드'}"></label>${firstUser ? '<small>첫 가입자예요. 여기서 정한 코드로 친구들이 가입하고, 내가 운영자가 돼요.</small>' : ''}
   <fieldset><legend>도와줄 수 있는 과목</legend>${chips('subjects', pair(SUBJECTS), [], 'checkbox')}</fieldset>
   <label class="agree"><input type="checkbox" id="agree" name="agree" required><span>콜을 수락해 이동하는 동안에만 내 위치가 상대 한 명에게 보이고, 도착하면 지워지는 것에 동의해요.</span></label>` : ''}
   <button class="go" type="submit">${mode === 'login' ? '로그인' : '가입하고 시작하기'}</button>
@@ -281,6 +291,9 @@ const acts = {
   report() { reporting = true; sheet = 'high'; render(); insets(); },
   unreport() { reporting = false; sheet = 'mid'; render(); insets(); },
   auto() { manual = null; render(); live(); sendLoc(true); },
+  async copy() {
+    try { await navigator.clipboard.writeText(inviteLink()); toast('초대 링크를 복사했어요.'); } catch { $('#link').select(); toast('링크를 길게 눌러 복사해 주세요.'); }
+  },
   gps() { startGps(true); },
   campus() { map.campus(); },
   grab() { sheet = { low: 'mid', mid: 'high', high: 'low' }[sheet]; insets(); },
@@ -320,8 +333,10 @@ document.addEventListener('submit', async e => {
   const v = Object.fromEntries(d); b.disabled = true;
   try {
     if (k === 'login') await api('login', { sid: v.sid.trim(), pw: v.pw });
-    if (k === 'join') await api('signup', { ...v, subjects: d.getAll('subjects'), agree: true });
+    if (k === 'join') { await api('signup', { ...v, subjects: d.getAll('subjects'), agree: true }); firstUser = false; if (invite) history.replaceState(null, '', location.pathname); }
     if (k === 'profile') { await api('profile', { intro: v.intro, subjects: d.getAll('subjects') }); toast('저장했어요.'); }
+    if (k === 'reset') { const { temp } = await api('reset', { sid: v.sid.trim() }); $('#temp').textContent = `${v.sid} 임시 비밀번호: ${temp}`; }
+    if (k === 'password') { await api('password', { pw: v.pw }); f.reset(); toast('비밀번호를 바꿨어요.'); }
     if (k === 'request') {
       try { localStorage.setItem('dsc-place', JSON.stringify({ b: v.b, f: v.f, room: v.room })); } catch {}
       await api('request', { mentor: pick, subject: v.subject, note: v.note, place: `${v.b} ${v.f ? v.f + '층 ' : ''}${v.room}`.trim(), x: pin.x, y: pin.y });
@@ -348,7 +363,7 @@ function leave() {
 }
 async function boot() {
   if (demo) return apply(await demo.call('state'));
-  try { const r = await fetch('api/state'); if (r.ok) { const v = await r.json(); if (S) listen(); return apply(v); } if (r.status === 401) { if (S) return leave(); } } catch { if (S) return void setTimeout(boot, 4000); }
+  try { const r = await fetch('api/state'); if (r.ok) { const v = await r.json(); if (S) listen(); return apply(v); } if (r.status === 401) { if (S) return leave(); const h = await fetch('api/hello'); if (h.ok && (await h.json()).first) { firstUser = true; mode = 'join'; } } } catch { if (S) return void setTimeout(boot, 4000); }
   render();
 }
 boot();

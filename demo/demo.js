@@ -33,7 +33,7 @@ const route = to => [{ x: -119, y: -78 }, { x: -48, y: -66 }, { x: -44, y: 18 },
 const score = (p, n) => { p.avg = Math.round((p.avg * p.helps + n) / (p.helps + 1) * 10) / 10; p.helps++; p.points += n * 20; };
 const close = () => { clearInterval(clock); call = null; };
 const A = {
-  state() {}, profile(b) { people[0].subjects = b.subjects; people[0].intro = b.intro; }, login() {}, signup(b) { if (b.name) people[0].name = b.name; }, logout() { close(); avail = false; },
+  state() {}, password() {}, profile(b) { people[0].subjects = b.subjects; people[0].intro = b.intro; }, login() {}, signup(b) { if (b.name) people[0].name = b.name; }, logout() { close(); avail = false; },
   available(b) {
     avail = b.on;
     if (avail) wait(() => { if (!avail || call) return; call = { id: nid++, role: 'mentor', other: { id: 9, name: '한유찬', klass: '1학년 4반' }, subject: '정보', note: '파이썬 반복문이 왜 끝나지 않는지 모르겠어요', place: '백암관 2층 1학년 4반 교실', x: -120, y: 52, created: now() }; set('requested'); }, 2500);

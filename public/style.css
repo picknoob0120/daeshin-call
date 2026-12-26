@@ -67,7 +67,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 #nav svg{width:24px;height:24px}#nav [aria-current]{color:var(--lime)}
 #nav u{position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--lime)}
 .pad{padding:8px 20px 14px;display:flex;flex-direction:column;gap:16px}
-.lead{color:var(--dim);margin-top:-8px}
+.lead2{color:var(--dim);margin-top:-8px}.lead{color:var(--dim);margin-top:-8px}
 input:not([type=radio],[type=checkbox]),textarea{width:100%;min-height:50px;padding:12px 15px;border-radius:14px;border:1px solid transparent;background:var(--up);font-size:16px;resize:vertical;outline-offset:0}
 ::placeholder{color:#7d9383;opacity:1}
 .f{display:grid;gap:8px;font-weight:600}.f input,.f textarea{font-weight:400}
