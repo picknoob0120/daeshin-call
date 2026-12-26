@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>대신콜</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050805">
+<meta name="description" content="대전대신고등학교 멘토 콜 서비스">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+  <div id="map" aria-label="대전대신고등학교 지도"></div>
+  <div id="mapbar">
+    <button id="gps" data-act="gps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="gpsText">내 위치 켜기</span></button>
+    <button data-act="campus">학교 전체</button>
+  </div>
+  <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap · Overture Maps</a>
+  <main id="panel">
+    <button id="grab" data-act="grab" aria-label="패널 크기 바꾸기"></button>
+    <header id="top"></header>
+    <div id="view"></div>
+    <nav id="nav"></nav>
+  </main>
+</div>
+<div id="auth" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<!--demo-->
+<script src="campus.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

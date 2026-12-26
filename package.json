@@ -1,0 +1,11 @@
+{
+  "name": "daeshin-call",
+  "version": "1.0.0",
+  "private": true,
+  "description": "대전대신고 멘토 콜 서비스",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.13" }
+}
